@@ -441,5 +441,69 @@ if st.button("Calculate Battery Time"):
             "on battery condition, voltage, temperature, charging profile "
             "and device load."
         )
-  
+  # =====================================
+# BATTERY COMPARISON
+# =====================================
+
+st.header("🔋 Battery Comparison")
+
+st.write("Compare the performance of two NASA batteries.")
+
+battery_options = sorted(df["battery"].unique())
+
+selected_batteries = st.multiselect(
+    "Select Batteries for Comparison",
+    battery_options,
+    default=[b for b in ["B0005", "B0006"] if b in battery_options]
+)
+
+if selected_batteries:
+    comparison_data = df[
+        df["battery"].isin(selected_batteries)
+    ].copy()
+
+    comparison_data = comparison_data.sort_values(
+        ["battery", "cycle"]
+    )
+
+    st.subheader("Battery Capacity Comparison")
+
+    fig = px.line(
+        comparison_data,
+        x="cycle",
+        y="capacity_Ah",
+        color="battery",
+        markers=True,
+        title="Battery Capacity vs Cycle"
+    )
+
+    fig.update_layout(
+        xaxis_title="Battery Cycle",
+        yaxis_title="Capacity (Ah)"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.subheader("Battery Comparison Summary")
+
+    summary = comparison_data.groupby("battery").agg(
+        Initial_Capacity=("capacity_Ah", "first"),
+        Latest_Capacity=("capacity_Ah", "last"),
+        Total_Cycles=("cycle", "max")
+    ).reset_index()
+
+    summary["Capacity_Loss"] = (
+        summary["Initial_Capacity"] -
+        summary["Latest_Capacity"]
+    )
+
+    summary["SOH_Percentage"] = (
+        summary["Latest_Capacity"] /
+        summary["Initial_Capacity"] * 100
+    )
+
+    st.dataframe(summary.round(3), use_container_width=True)
+
+else:
+    st.warning("Please select at least one battery.")
 
