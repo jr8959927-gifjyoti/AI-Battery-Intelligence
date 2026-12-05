@@ -502,9 +502,16 @@ if selected_batteries:
         summary["Latest_Capacity"] /
         summary["Initial_Capacity"] * 100
     )
+    st.subheader("Battery Comparison - Side by Side")
 
-    st.dataframe(summary.round(3), use_container_width=True)
+side_by_side = summary.set_index("battery").T
 
-else:
-    st.warning("Please select at least one battery.")
+st.dataframe(
+    side_by_side.round(3),
+    use_container_width=True
+)
+
+    
+
+
 
