@@ -706,6 +706,90 @@ if all(col in df.columns for col in required_columns):
 
 else:
     st.error("Required dataset columns are missing.")
+    # ==========================================
+# ADVANCED AI PERFORMANCE ANALYSIS
+# ==========================================
+
+st.header("📊 Advanced AI Performance Analysis")
+
+st.write(
+    "Battery-wise comparison of AI and Without AI prediction errors."
+)
+
+battery_results = []
+
+for item in results:
+
+    actual = item["Actual"]
+    without_ai = item["Without_AI"]
+    with_ai = item["With_AI"]
+
+    without_error = mean_absolute_error(
+        actual, without_ai
+    )
+
+    with_error = mean_absolute_error(
+        actual, with_ai
+    )
+
+    if without_error > 0:
+        improvement = (
+            (without_error - with_error)
+            / without_error
+        ) * 100
+    else:
+        improvement = 0
+
+    battery_results.append({
+        "Battery": item["Battery"],
+        "Without AI MAE": without_error,
+        "With AI MAE": with_error,
+        "Improvement (%)": improvement
+    })
+
+battery_performance = pd.DataFrame(battery_results)
+
+st.subheader("Battery-wise Performance Table")
+
+st.dataframe(
+    battery_performance.round(4),
+    use_container_width=True
+)
+
+# Comparison Graph
+
+st.subheader("AI vs Without AI - All Batteries")
+
+fig_advanced = px.bar(
+    battery_performance,
+    x="Battery",
+    y=["Without AI MAE", "With AI MAE"],
+    barmode="group",
+    title="Battery-wise Prediction Error Comparison",
+    labels={
+        "value": "MAE (Ah)",
+        "variable": "Prediction Method"
+    }
+)
+
+st.plotly_chart(
+    fig_advanced,
+    use_container_width=True
+)
+
+# Best AI improvement
+
+best_battery = battery_performance.loc[
+    battery_performance["Improvement (%)"].idxmax()
+]
+
+st.subheader("Best AI Performance")
+
+st.metric(
+    "Battery with Highest Error Reduction",
+    best_battery["Battery"],
+    f'{best_battery["Improvement (%)"]:.2f}%'
+)
 
     
 
